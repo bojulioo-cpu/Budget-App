@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finny">
+<title>Finny — Smart Budget</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#6c63ff;--accent-light:#f0eeff;--green:#10b981;--red:#ef4444;--amber:#f59e0b;}
+[data-theme="light"]{--bg:#f7f8fa;--white:#fff;--text:#1a1a2e;--muted:#9b9eb0;--border:#ebebf0;--card:#fff;--hbg:#fff;--ibg:#f7f8fa;}
+[data-theme="dark"]{--bg:#0f0f14;--white:#1a1a24;--text:#e8eaf0;--muted:#666880;--border:#2a2a38;--card:#1e1e2c;--hbg:#15151f;--ibg:#15151f;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);overflow:hidden;font-family:'Nunito',sans-serif;color:var(--text);}
+body{height:100dvh;display:flex;flex-direction:column;}
+.scr{display:none;flex-direction:column;height:100dvh;overflow:hidden;}
+.scr.on{display:flex;}
+.ob{flex:1;display:flex;flex-direction:column;padding:56px 28px 36px;overflow-y:auto;animation:up .3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.dots{display:flex;gap:5px;margin-bottom:32px;}
+.dot{height:4px;flex:1;border-radius:99px;background:var(--border);transition:background .3s;}
+.dot.done,.dot.cur{background:var(--accent);}
+.dot.cur{opacity:.5;}
+.ob-icon{font-size:52px;margin-bottom:18px;}
+.ob-title{font-size:25px;font-weight:900;line-height:1.2;margin-bottom:8px;letter-spacing:-.5px;color:var(--text);}
+.ob-sub{font-size:14px;color:var(--muted);font-weight:600;line-height:1.5;margin-bottom:24px;}
+.ob-body{flex:1;}
+.ob-foot{margin-top:20px;}
+.btn-main{width:100%;padding:17px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(108,99,255,.3);transition:transform .1s;}
+.btn-main:active{transform:scale(.98);}
+.btn-main:disabled{opacity:.35;box-shadow:none;}
+.btn-back{text-align:center;margin-top:12px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;padding:6px;}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pick-card{background:var(--ibg);border:2.5px solid var(--border);border-radius:18px;padding:20px 12px;text-align:center;cursor:pointer;transition:all .18s;}
+.pick-card.sel{border-color:var(--accent);background:var(--accent-light);}
+.pick-card:active{transform:scale(.97);}
+.pick-icon{font-size:32px;margin-bottom:8px;}
+.pick-name{font-size:14px;font-weight:800;color:var(--text);}
+.pick-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+.pick-card.sel .pick-name{color:var(--accent);}
+.ob-input{width:100%;background:var(--ibg);border:2px solid var(--border);border-radius:14px;padding:15px 18px;font-size:19px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--text);outline:none;-webkit-appearance:none;transition:border-color .2s;margin-bottom:10px;}
+.ob-input:focus{border-color:var(--accent);background:var(--white);}
+.ob-input::placeholder{color:var(--muted);font-weight:600;}
+.age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.age-card{background:var(--ibg);border:2px solid var(--border);border-radius:14px;padding:13px 6px;text-align:center;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;}
+.age-card.sel{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+.age-card:active{transform:scale(.96);}
+.goal-list,.cat-build-list{display:flex;flex-direction:column;gap:8px;}
+.goal-card{background:var(--ibg);border:2px solid var(--border);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .18s;}
+.goal-card.sel{border-color:var(--accent);background:var(--accent-light);}
+.goal-card:active{transform:scale(.99);}
+.ge{font-size:20px;flex-shrink:0;}
+.gn{font-size:14px;font-weight:800;color:var(--text);}
+.goal-card.sel .gn{color:var(--accent);}
+.gd{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
+.gck{font-size:15px;opacity:0;margin-left:auto;color:var(--accent);transition:opacity .2s;}
+.goal-card.sel .gck{opacity:1;}
+
+/* CATEGORY BUILDER */
+.cat-section{margin-bottom:20px;}
+.cat-sec-title{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+.cat-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.cat-tag{padding:8px 14px;border-radius:99px;border:2px solid var(--border);background:var(--ibg);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.cat-tag.sel{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+.cat-tag:active{transform:scale(.96);}
+.cat-tag-e{font-size:15px;}
+
+/* NET WORTH SETUP */
+.nw-toggle{background:var(--ibg);border:2px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:12px;transition:all .18s;}
+.nw-toggle.sel{border-color:var(--accent);background:var(--accent-light);}
+.nw-toggle-left{display:flex;align-items:center;gap:12px;}
+.nw-toggle-icon{font-size:24px;}
+.nw-toggle-name{font-size:15px;font-weight:800;color:var(--text);}
+.nw-toggle.sel .nw-toggle-name{color:var(--accent);}
+.nw-toggle-desc{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;}
+.nw-toggle-ck{font-size:18px;color:var(--accent);opacity:0;transition:opacity .2s;}
+.nw-toggle.sel .nw-toggle-ck{opacity:1;}
+.nw-input-group{background:var(--ibg);border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.nw-input-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.nw-input{width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--text);outline:none;-webkit-appearance:none;}
+.nw-input:focus{border-color:var(--accent);}
+
+.ob-card{background:var(--accent);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;}
+.ob-card-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.15);}
+.ob-card-row:last-child{border-bottom:none;}
+.ob-card-label{font-size:12px;font-weight:600;opacity:.65;}
+.ob-card-val{font-size:13px;font-weight:800;}
+
+#scr-quote{background:var(--accent);align-items:center;justify-content:center;text-align:center;padding:40px 32px;}
+.q-icon{font-size:48px;margin-bottom:22px;}
+.q-mark{font-size:70px;line-height:.4;color:rgba(255,255,255,.25);font-family:Georgia,serif;margin-bottom:18px;}
+.q-text{font-size:20px;font-weight:800;color:#fff;line-height:1.45;margin-bottom:14px;letter-spacing:-.3px;}
+.q-author{font-size:13px;color:rgba(255,255,255,.6);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:40px;}
+.q-btn{background:#fff;color:var(--accent);border:none;border-radius:99px;padding:15px 34px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.15);transition:transform .1s;}
+.q-btn:active{transform:scale(.97);}
+.q-name{font-size:14px;color:rgba(255,255,255,.65);font-weight:600;margin-top:18px;}
+
+/* APP */
+#scr-app{background:var(--bg);}
+.app-header{background:var(--hbg);padding:50px 20px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.app-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.app-greeting{font-size:21px;font-weight:900;color:var(--text);}
+.app-sub{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;}
+.hbtns{display:flex;gap:6px;}
+.hbtn{width:34px;height:34px;border-radius:50%;background:var(--bg);border:none;font-size:15px;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.sum3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.scard{background:var(--bg);border-radius:10px;padding:9px 10px;text-align:center;}
+.slabel{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px;}
+.sval{font-size:15px;font-weight:800;}
+.c-purple{color:var(--accent);}.c-red{color:var(--red);}.c-green{color:var(--green);}.c-muted{color:var(--muted);}
+.tabs{display:flex;background:var(--hbg);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab{flex:1;padding:11px 4px;font-size:12px;font-weight:700;color:var(--muted);text-align:center;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .2s;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+.scroll{flex:1;overflow-y:auto;padding:14px 18px;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+.panel{display:none;}
+.panel.on{display:block;}
+.sec-label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:14px 0 8px;}
+.sec-label:first-child{margin-top:0;}
+.cat-list{display:flex;flex-direction:column;gap:6px;}
+.cat-row{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:11px;}
+.cat-emoji{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cat-info{flex:1;}
+.cat-name{font-size:14px;font-weight:700;color:var(--text);}
+.cat-prog{height:3px;background:var(--border);border-radius:99px;margin-top:5px;overflow:hidden;}
+.cat-fill{height:100%;border-radius:99px;}
+.cat-right{text-align:right;flex-shrink:0;}
+.cat-real{font-size:14px;font-weight:800;color:var(--text);}
+.cat-plan{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px;}
+
+/* NET WORTH PANEL */
+.nw-hero{background:var(--accent);border-radius:18px;padding:20px;color:#fff;margin-bottom:10px;}
+.nw-lbl{font-size:10px;font-weight:700;opacity:.65;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.nw-val{font-size:34px;font-weight:900;letter-spacing:-1px;}
+.nw-sub{font-size:12px;opacity:.6;margin-top:4px;font-weight:600;}
+.nw-setup{text-align:center;padding:32px 20px;background:var(--card);border:1.5px solid var(--border);border-radius:18px;}
+.nw-setup-icon{font-size:36px;margin-bottom:12px;}
+.nw-setup-title{font-size:16px;font-weight:800;margin-bottom:6px;color:var(--text);}
+.nw-setup-sub{font-size:13px;color:var(--muted);font-weight:600;}
+.nw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.nw-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;}
+.nw-card-icon{font-size:18px;margin-bottom:5px;}
+.nw-card-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.nw-card-val{font-size:15px;font-weight:800;color:var(--text);}
+.nw-debt{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:14px;padding:13px;margin-bottom:10px;}
+.nw-debt-title{font-size:10px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.nw-debt-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;}
+.nw-debt-label{color:var(--muted);font-weight:600;}
+.nw-debt-val{font-weight:800;color:var(--red);}
+
+/* ADD EXPENSE */
+.add-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(108,99,255,.4);z-index:50;transition:transform .1s;}
+.add-fab:active{transform:scale(.92);}
+
+/* ADD SHEET */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;}
+.sheet-bg.on{opacity:1;pointer-events:all;}
+.sheet{background:var(--card);border-radius:26px 26px 0 0;padding:18px 22px 42px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.3,.64,1);border-top:1px solid var(--border);}
+.sheet-bg.on .sheet{transform:translateY(0);}
+.sh-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px;}
+.sh-title{font-size:18px;font-weight:900;text-align:center;color:var(--text);margin-bottom:16px;}
+.sh-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+.sh-cat{padding:9px 14px;border-radius:99px;border:2px solid var(--border);background:var(--ibg);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.sh-cat.sel{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+.sh-amt-inp{width:100%;background:var(--ibg);border:2px solid var(--border);border-radius:14px;padding:14px 18px;font-size:24px;font-weight:800;font-family:'Nunito',sans-serif;color:var(--text);outline:none;-webkit-appearance:none;text-align:center;margin-bottom:16px;}
+.sh-amt-inp:focus{border-color:var(--accent);}
+.sh-note-inp{width:100%;background:var(--ibg);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;font-family:'Nunito',sans-serif;color:var(--text);outline:none;-webkit-appearance:none;margin-bottom:16px;}
+.sh-note-inp:focus{border-color:var(--accent);}
+.sh-btn-add{width:100%;padding:16px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(108,99,255,.3);}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--text);color:var(--bg);border-radius:99px;padding:10px 20px;font-size:13px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:200;font-family:'Nunito',sans-serif;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{background:#059669;color:#fff;}
+.toast.err{background:var(--red);color:#fff;}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- LANG -->
+<div class="scr" id="scr-lang">
+  <div class="ob">
+    <div class="dots"><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-icon">🌎</div>
+    <div class="ob-title">Choose your language</div>
+    <div class="ob-sub">Elige tu idioma</div>
+    <div class="ob-body">
+      <div class="pick-grid">
+        <div class="pick-card" id="c-en" onclick="pLang('en')"><div class="pick-icon">🇺🇸</div><div class="pick-name">English</div><div class="pick-sub">Continue in English</div></div>
+        <div class="pick-card" id="c-es" onclick="pLang('es')"><div class="pick-icon">🇧🇴</div><div class="pick-name">Español</div><div class="pick-sub">Continuar en español</div></div>
+      </div>
+    </div>
+    <div class="ob-foot"><button class="btn-main" id="b-lang" disabled onclick="showTheme()">Continue →</button></div>
+  </div>
+</div>
+
+<!-- THEME -->
+<div class="scr" id="scr-theme">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-icon">🎨</div>
+    <div class="ob-title" id="t-theme">Choose your style</div>
+    <div class="ob-sub" id="s-theme">Pick what feels right</div>
+    <div class="ob-body">
+      <div class="pick-grid">
+        <div class="pick-card" id="c-light" onclick="pTheme('light')"><div class="pick-icon">☀️</div><div class="pick-name" id="t-light">Light</div><div class="pick-sub" id="s-light">Clean &amp; bright</div></div>
+        <div class="pick-card" id="c-dark" onclick="pTheme('dark')"><div class="pick-icon">🌙</div><div class="pick-name" id="t-dark">Dark</div><div class="pick-sub" id="s-dark">Easy on the eyes</div></div>
+      </div>
+    </div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-theme" disabled onclick="showName()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-lang')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAME -->
+<div class="scr" id="scr-name">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-icon">👋</div>
+    <div class="ob-title" id="t-name">What's your name?</div>
+    <div class="ob-sub" id="s-name">We'll personalize your experience</div>
+    <div class="ob-body"><input class="ob-input" id="name-inp" type="text" placeholder="Your name..." autocomplete="given-name" oninput="chkName()"/></div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-name" disabled onclick="showAge()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-theme')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- AGE -->
+<div class="scr" id="scr-age">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-icon">🎂</div>
+    <div class="ob-title" id="t-age">How old are you?</div>
+    <div class="ob-sub" id="s-age">We tailor advice to your life stage</div>
+    <div class="ob-body">
+      <div class="age-grid">
+        <div class="age-card" onclick="pAge('18–24',this)">18–24</div>
+        <div class="age-card" onclick="pAge('25–30',this)">25–30</div>
+        <div class="age-card" onclick="pAge('31–35',this)">31–35</div>
+        <div class="age-card" onclick="pAge('36–40',this)">36–40</div>
+        <div class="age-card" onclick="pAge('41–50',this)">41–50</div>
+        <div class="age-card" onclick="pAge('50+',this)">50+</div>
+      </div>
+    </div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-age" disabled onclick="showGoal()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-name')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- GOAL -->
+<div class="scr" id="scr-goal">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-icon">🎯</div>
+    <div class="ob-title" id="t-goal">What's your main goal?</div>
+    <div class="ob-sub" id="s-goal">Choose what matters most right now</div>
+    <div class="ob-body"><div class="goal-list" id="goal-list"></div></div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-goal" disabled onclick="showCats()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-age')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="scr" id="scr-cats">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div></div>
+    <div class="ob-icon">📋</div>
+    <div class="ob-title" id="t-cats">What do you spend on?</div>
+    <div class="ob-sub" id="s-cats">Select all that apply — you can always add more later</div>
+    <div class="ob-body" id="cat-builder"></div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-cats" onclick="showNW()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-goal')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- NET WORTH SETUP -->
+<div class="scr" id="scr-nw">
+  <div class="ob">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div></div>
+    <div class="ob-icon">💎</div>
+    <div class="ob-title" id="t-nw">Track your wealth?</div>
+    <div class="ob-sub" id="s-nw">Optional — add your assets and debts to see your net worth</div>
+    <div class="ob-body" id="nw-builder"></div>
+    <div class="ob-foot">
+      <button class="btn-main" id="b-nw" onclick="launch()">Continue →</button>
+      <div class="btn-back" onclick="show('scr-cats')">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE -->
+<div class="scr" id="scr-quote">
+  <div class="q-icon" id="q-icon">💡</div>
+  <div class="q-mark">"</div>
+  <div class="q-text" id="q-text"></div>
+  <div class="q-author" id="q-author"></div>
+  <button class="q-btn" id="q-btn" onclick="startApp()">Start tracking →</button>
+  <div class="q-name" id="q-name"></div>
+</div>
+
+<!-- APP -->
+<div class="scr" id="scr-app">
+  <div class="app-header">
+    <div class="app-top">
+      <div>
+        <div class="app-greeting" id="app-greeting">Hey!</div>
+        <div class="app-sub" id="app-month">April 2026</div>
+      </div>
+      <div class="hbtns">
+        <button class="hbtn" id="theme-btn" onclick="tTheme()">🌙</button>
+        <button class="hbtn" onclick="resetApp()">⚙️</button>
+      </div>
+    </div>
+    <div class="sum3">
+      <div class="scard"><div class="slabel" id="l-inc">Income</div><div class="sval c-purple" id="s-inc">Bs0</div></div>
+      <div class="scard"><div class="slabel" id="l-exp">Expenses</div><div class="sval c-red" id="s-exp">Bs0</div></div>
+      <div class="scard"><div class="slabel" id="l-sav">Savings</div><div class="sval c-muted" id="s-sav">Bs0</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" id="tab0" onclick="swTab(0)"></div>
+    <div class="tab" id="tab1" onclick="swTab(1)"></div>
+    <div class="tab" id="tab2" onclick="swTab(2)"></div>
+  </div>
+  <div class="scroll">
+    <div class="panel on" id="panel0">
+      <div id="exp-panel"></div>
+    </div>
+    <div class="panel" id="panel1">
+      <div id="inc-panel"></div>
+    </div>
+    <div class="panel" id="panel2">
+      <div id="nw-panel"></div>
+    </div>
+  </div>
+  <button class="add-fab" onclick="openAdd()">+</button>
+</div>
+
+<!-- ADD SHEET -->
+<div class="sheet-bg" id="add-bg" onclick="closeAdd()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sh-handle"></div>
+    <div class="sh-title" id="sh-title">Add expense</div>
+    <div class="sh-cats" id="sh-cats"></div>
+    <input class="sh-amt-inp" id="sh-amt" type="number" placeholder="0" inputmode="decimal"/>
+    <input class="sh-note-inp" id="sh-note" type="text" placeholder="Note (optional)..." autocomplete="off"/>
+    <button class="sh-btn-add" id="sh-add" onclick="addExpense()">Add ✓</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var CUR_MONTH=new Date().getMonth();
+
+var U={lang:'en',name:'',age:'',goal:'',theme:'light',cats:[],nwAssets:0,nwDebts:0,nwTrack:false};
+var EXPENSES={};
+var INCOME={};
+var selCatAdd=null;
+
+var TX={
+  en:{
+    t_theme:'Choose your style',s_theme:'Pick what feels right',
+    t_light:'Light',s_light:'Clean & bright',t_dark:'Dark',s_dark:'Easy on the eyes',
+    t_name:"What's your name?",s_name:"We'll personalize your experience",ph_name:'Your name...',
+    t_age:'How old are you?',s_age:'We tailor advice to your life stage',
+    t_goal:"What's your main goal?",s_goal:'Choose what matters most right now',
+    t_cats:'What do you spend on?',s_cats:'Select all that apply',
+    t_nw:'Track your wealth?',s_nw:'Optional — add assets and debts to see your net worth',
+    cont:'Continue →',back:'← Back',launch:"Let's go! 🎉",start:'Start tracking →',
+    greeting:function(n){return 'Hey, '+n+'! 👋';},
+    tab0:'Expenses',tab1:'Income',tab2:'Net Worth',
+    inc:'Income',exp:'Expenses',sav:'Savings',
+    add_exp:'Add expense',add_inc:'Add income',
+    saved:'Added ✓',err:'Select a category and amount',
+    nw_track:'Yes, track my wealth',nw_skip:"I'll set it up later",
+    nw_assets:'Total Assets (USD)',nw_debts:'Total Debts',
+    goals:[
+      {id:'debt',e:'💳',n:'Get out of debt',d:'Pay off loans & credit cards'},
+      {id:'save',e:'🐷',n:'Save money',d:'Build your emergency fund'},
+      {id:'invest',e:'📈',n:'Save & invest',d:'Grow your wealth over time'},
+      {id:'house',e:'🏠',n:'Buy a house',d:'Save for your dream home'},
+      {id:'wealth',e:'💰',n:'Build wealth',d:'Grow net worth & freedom'},
+      {id:'retire',e:'🌴',n:'Early retirement',d:'FIRE before 50'},
+    ],
+    quotes:{
+      debt:[{t:'You must gain control over your money or the absence of it will forever control you.',a:'Dave Ramsey'},{t:'Debt is the slavery of the free.',a:'Publilius Syrus'}],
+      save:[{t:'Do not save what is left after spending, but spend what is left after saving.',a:'Warren Buffett'},{t:'A penny saved is a penny earned.',a:'Benjamin Franklin'}],
+      invest:[{t:'The best investment you can make is in yourself.',a:'Warren Buffett'},{t:'An investment in knowledge pays the best interest.',a:'Benjamin Franklin'}],
+      house:[{t:"Buy land, they're not making it anymore.",a:'Mark Twain'},{t:'Real estate cannot be lost or stolen, nor carried away.',a:'Franklin D. Roosevelt'}],
+      wealth:[{t:"It's not how much money you make, but how much money you keep.",a:'Robert Kiyosaki'},{t:"Wealth is not about money; it's about having options.",a:'Chris Rock'}],
+      retire:[{t:"The goal isn't more money. The goal is living life on your terms.",a:'Chris Brogan'},{t:'Financial freedom is available to those who learn about it and work for it.',a:'Robert Kiyosaki'}],
+    },
+    cat_sections:[
+      {title:'Bills & Commitments',items:[{e:'🏠',n:'Rent / Mortgage'},{e:'💡',n:'Utilities'},{e:'📶',n:'Internet'},{e:'📱',n:'Phone'},{e:'💳',n:'Loan payment'},{e:'🏥',n:'Insurance'},{e:'📺',n:'Subscriptions'}]},
+      {title:'Day to Day',items:[{e:'🍽️',n:'Food & Groceries'},{e:'⛽',n:'Gas / Transport'},{e:'🌃',n:'Going out'},{e:'💪',n:'Gym / Sport'},{e:'✂️',n:'Personal care'},{e:'🛍️',n:'Shopping'},{e:'🤝',n:'Giving'},{e:'🐾',n:'Pets'},{e:'📚',n:'Education'}]},
+    ],
+  },
+  es:{
+    t_theme:'Elige tu estilo',s_theme:'Lo que más te guste',
+    t_light:'Claro',s_light:'Limpio y brillante',t_dark:'Oscuro',s_dark:'Suave para los ojos',
+    t_name:'¿Cómo te llamas?',s_name:'Personalizaremos tu experiencia',ph_name:'Tu nombre...',
+    t_age:'¿Cuántos años tienes?',s_age:'Adaptamos consejos a tu etapa de vida',
+    t_goal:'¿Cuál es tu meta principal?',s_goal:'Elige lo más importante ahora mismo',
+    t_cats:'¿En qué gastas?',s_cats:'Selecciona todos los que apliquen',
+    t_nw:'¿Quieres ver tu patrimonio?',s_nw:'Opcional — agrega activos y deudas para ver tu patrimonio neto',
+    cont:'Continuar →',back:'← Atrás',launch:'¡Vamos! 🎉',start:'Empezar →',
+    greeting:function(n){return '¡Hola, '+n+'! 👋';},
+    tab0:'Gastos',tab1:'Ingresos',tab2:'Patrimonio',
+    inc:'Ingresos',exp:'Gastos',sav:'Ahorro',
+    add_exp:'Agregar gasto',add_inc:'Agregar ingreso',
+    saved:'Agregado ✓',err:'Elige una categoría y monto',
+    nw_track:'Sí, quiero ver mi patrimonio',nw_skip:'Lo configuro después',
+    nw_assets:'Total Activos (USD)',nw_debts:'Total Deudas',
+    goals:[
+      {id:'debt',e:'💳',n:'Salir de deudas',d:'Pagar préstamos y tarjetas'},
+      {id:'save',e:'🐷',n:'Ahorrar dinero',d:'Construir fondo de emergencia'},
+      {id:'invest',e:'📈',n:'Ahorrar e invertir',d:'Hacer crecer tu patrimonio'},
+      {id:'house',e:'🏠',n:'Comprar una casa',d:'Ahorrar para tu hogar soñado'},
+      {id:'wealth',e:'💰',n:'Construir riqueza',d:'Crecer patrimonio y libertad'},
+      {id:'retire',e:'🌴',n:'Retiro temprano',d:'FIRE antes de los 50'},
+    ],
+    quotes:{
+      debt:[{t:'Debes tomar control de tu dinero, o la falta de él te controlará para siempre.',a:'Dave Ramsey'},{t:'La deuda es la esclavitud de los libres.',a:'Publilius Syrus'}],
+      save:[{t:'No ahorres lo que sobra después de gastar, gasta lo que sobra después de ahorrar.',a:'Warren Buffett'},{t:'Un centavo ahorrado es un centavo ganado.',a:'Benjamin Franklin'}],
+      invest:[{t:'La mejor inversión que puedes hacer es en ti mismo.',a:'Warren Buffett'},{t:'Una inversión en conocimiento paga el mejor interés.',a:'Benjamin Franklin'}],
+      house:[{t:'Compra tierra, ya no la están fabricando.',a:'Mark Twain'},{t:'Los bienes raíces no se pueden perder, robar ni llevarse.',a:'Franklin D. Roosevelt'}],
+      wealth:[{t:'No importa cuánto ganas, sino cuánto conservas.',a:'Robert Kiyosaki'},{t:'La riqueza no es sobre dinero, es sobre tener opciones.',a:'Chris Rock'}],
+      retire:[{t:'La meta no es más dinero. La meta es vivir la vida en tus propios términos.',a:'Chris Brogan'},{t:'La libertad financiera está disponible para quienes aprenden y trabajan por ella.',a:'Robert Kiyosaki'}],
+    },
+    cat_sections:[
+      {title:'Compromisos Fijos',items:[{e:'🏠',n:'Alquiler / Hipoteca'},{e:'💡',n:'Servicios básicos'},{e:'📶',n:'Internet'},{e:'📱',n:'Teléfono'},{e:'💳',n:'Cuota de préstamo'},{e:'🏥',n:'Seguro'},{e:'📺',n:'Suscripciones'}]},
+      {title:'Día a Día',items:[{e:'🍽️',n:'Comida y Mercado'},{e:'⛽',n:'Gasolina / Transporte'},{e:'🌃',n:'Salidas'},{e:'💪',n:'Gym / Deporte'},{e:'✂️',n:'Cuidado personal'},{e:'🛍️',n:'Compras'},{e:'🤝',n:'Generosidad'},{e:'🐾',n:'Mascotas'},{e:'📚',n:'Educación'}]},
+    ],
+  }
+};
+
+function t(k){return (TX[U.lang]||TX.en)[k];}
+function show(id){var s=document.querySelectorAll('.scr');for(var i=0;i<s.length;i++)s[i].classList.remove('on');document.getElementById(id).classList.add('on');}
+function applyTheme(th){document.body.setAttribute('data-theme',th);U.theme=th;var b=document.getElementById('theme-btn');if(b)b.textContent=th==='dark'?'☀️':'🌙';}
+function tTheme(){applyTheme(U.theme==='dark'?'light':'dark');save();}
+
+function pLang(l){U.lang=l;document.getElementById('c-en').classList.toggle('sel',l==='en');document.getElementById('c-es').classList.toggle('sel',l==='es');document.getElementById('b-lang').disabled=false;document.getElementById('b-lang').textContent=l==='es'?'Continuar →':'Continue →';}
+function showTheme(){var tx=TX[U.lang];document.getElementById('t-theme').textContent=tx.t_theme;document.getElementById('s-theme').textContent=tx.s_theme;document.getElementById('t-light').textContent=tx.t_light;document.getElementById('s-light').textContent=tx.s_light;document.getElementById('t-dark').textContent=tx.t_dark;document.getElementById('s-dark').textContent=tx.s_dark;document.getElementById('b-theme').textContent=tx.cont;document.querySelectorAll('.btn-back').forEach(function(b){b.textContent=tx.back;});show('scr-theme');}
+function pTheme(th){applyTheme(th);document.getElementById('c-light').classList.toggle('sel',th==='light');document.getElementById('c-dark').classList.toggle('sel',th==='dark');document.getElementById('b-theme').disabled=false;}
+function showName(){var tx=TX[U.lang];document.getElementById('t-name').textContent=tx.t_name;document.getElementById('s-name').textContent=tx.s_name;document.getElementById('name-inp').placeholder=tx.ph_name;document.getElementById('b-name').textContent=tx.cont;show('scr-name');setTimeout(function(){document.getElementById('name-inp').focus();},300);}
+function chkName(){document.getElementById('b-name').disabled=document.getElementById('name-inp').value.trim().length<2;}
+function showAge(){U.name=document.getElementById('name-inp').value.trim();var tx=TX[U.lang];document.getElementById('t-age').textContent=tx.t_age;document.getElementById('s-age').textContent=tx.s_age;document.getElementById('b-age').textContent=tx.cont;show('scr-age');}
+function pAge(age,el){U.age=age;document.querySelectorAll('.age-card').forEach(function(c){c.classList.remove('sel');});el.classList.add('sel');document.getElementById('b-age').disabled=false;}
+function showGoal(){var tx=TX[U.lang];document.getElementById('t-goal').textContent=tx.t_goal;document.getElementById('s-goal').textContent=tx.s_goal;document.getElementById('b-goal').textContent=tx.cont;var gl=document.getElementById('goal-list');gl.innerHTML='';tx.goals.forEach(function(g){var d=document.createElement('div');d.className='goal-card';d.innerHTML='<div class="ge">'+g.e+'</div><div><div class="gn">'+g.n+'</div><div class="gd">'+g.d+'</div></div><div class="gck">✓</div>';d.onclick=(function(gid,el){return function(){pGoal(gid,el);};})(g.id,d);gl.appendChild(d);});show('scr-goal');}
+function pGoal(id,el){U.goal=id;document.querySelectorAll('.goal-card').forEach(function(c){c.classList.remove('sel');});el.classList.add('sel');document.getElementById('b-goal').disabled=false;}
+
+function showCats(){
+  var tx=TX[U.lang];
+  document.getElementById('t-cats').textContent=tx.t_cats;
+  document.getElementById('s-cats').textContent=tx.s_cats;
+  document.getElementById('b-cats').textContent=tx.cont;
+  var builder=document.getElementById('cat-builder');builder.innerHTML='';
+  tx.cat_sections.forEach(function(sec){
+    var div=document.createElement('div');div.className='cat-section';
+    div.innerHTML='<div class="cat-sec-title">'+sec.title+'</div>';
+    var tags=document.createElement('div');tags.className='cat-tags';
+    sec.items.forEach(function(item){
+      var tag=document.createElement('div');tag.className='cat-tag'+(U.cats.indexOf(item.n)!==-1?' sel':'');
+      tag.innerHTML='<span class="cat-tag-e">'+item.e+'</span>'+item.n;
+      tag.onclick=(function(n,el){return function(){toggleCat(n,el);};})(item.n,tag);
+      tags.appendChild(tag);
+    });
+    div.appendChild(tags);builder.appendChild(div);
+  });
+  show('scr-cats');
+}
+
+function toggleCat(name,el){
+  var idx=U.cats.indexOf(name);
+  if(idx===-1){U.cats.push(name);el.classList.add('sel');}else{U.cats.splice(idx,1);el.classList.remove('sel');}
+}
+
+function showNW(){
+  var tx=TX[U.lang];
+  document.getElementById('t-nw').textContent=tx.t_nw;
+  document.getElementById('s-nw').textContent=tx.s_nw;
+  document.getElementById('b-nw').textContent=tx.cont;
+  var builder=document.getElementById('nw-builder');
+  builder.innerHTML='<div class="nw-toggle" id="nw-yes" onclick="pNW(true)"><div class="nw-toggle-left"><div class="nw-toggle-icon">💎</div><div><div class="nw-toggle-name">'+tx.nw_track+'</div><div class="nw-toggle-desc">'+tx.nw_assets+' + '+tx.nw_debts+'</div></div></div><div class="nw-toggle-ck">✓</div></div><div class="nw-toggle" id="nw-no" onclick="pNW(false)"><div class="nw-toggle-left"><div class="nw-toggle-icon">⏭️</div><div><div class="nw-toggle-name">'+tx.nw_skip+'</div></div></div><div class="nw-toggle-ck">✓</div></div><div id="nw-inputs" style="display:none;margin-top:14px"><div class="nw-input-group"><div class="nw-input-label">'+tx.nw_assets+'</div><input class="nw-input" id="nw-assets-inp" type="number" placeholder="0" inputmode="decimal"/></div><div class="nw-input-group"><div class="nw-input-label">'+tx.nw_debts+'</div><input class="nw-input" id="nw-debts-inp" type="number" placeholder="0" inputmode="decimal"/></div></div>';
+  show('scr-nw');
+}
+
+function pNW(track){
+  U.nwTrack=track;
+  document.getElementById('nw-yes').classList.toggle('sel',track);
+  document.getElementById('nw-no').classList.toggle('sel',!track);
+  document.getElementById('nw-inputs').style.display=track?'block':'none';
+}
+
+function launch(){
+  if(U.nwTrack){U.nwAssets=parseFloat(document.getElementById('nw-assets-inp').value)||0;U.nwDebts=parseFloat(document.getElementById('nw-debts-inp').value)||0;}
+  save();
+  var tx=TX[U.lang];
+  var pool=tx.quotes[U.goal]||tx.quotes.save;
+  var q=pool[Math.floor(Math.random()*pool.length)];
+  var g=tx.goals.filter(function(x){return x.id===U.goal;})[0]||tx.goals[0];
+  document.getElementById('q-icon').textContent=g.e;
+  document.getElementById('q-text').textContent=q.t;
+  document.getElementById('q-author').textContent='— '+q.a;
+  document.getElementById('q-btn').textContent=tx.start;
+  document.getElementById('q-name').textContent=U.lang==='es'?'¡Vamos, '+U.name+'! 💪':"Let's go, "+U.name+"! 💪";
+  show('scr-quote');
+}
+
+function startApp(){
+  var tx=TX[U.lang];
+  var months=U.lang==='es'?MONTHS_ES:MONTHS_EN;
+  document.getElementById('app-greeting').textContent=tx.greeting(U.name);
+  document.getElementById('app-month').textContent=months[CUR_MONTH]+' 2026';
+  document.getElementById('tab0').textContent=tx.tab0;
+  document.getElementById('tab1').textContent=tx.tab1;
+  document.getElementById('tab2').textContent=tx.tab2;
+  document.getElementById('l-inc').textContent=tx.inc;
+  document.getElementById('l-exp').textContent=tx.exp;
+  document.getElementById('l-sav').textContent=tx.sav;
+  applyTheme(U.theme||'light');
+  show('scr-app');
+  renderApp();
+}
+
+function fBs(v){return 'Bs'+(v||0).toLocaleString(undefined,{maximumFractionDigits:0});}
+
+function renderApp(){
+  // Expenses
+  var expPanel=document.getElementById('exp-panel');expPanel.innerHTML='';
+  var totalExp=0;
+  if(U.cats.length===0){expPanel.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--muted);font-weight:700;font-size:14px;">No categories selected yet.<br>Tap + to add an expense.</div>';
+  } else {
+    var list=document.createElement('div');list.className='cat-list';
+    U.cats.forEach(function(name){
+      var spent=EXPENSES[name]||0;totalExp+=spent;
+      var row=document.createElement('div');row.className='cat-row';
+      var e=getCatEmoji(name);
+      row.innerHTML='<div class="cat-emoji" style="background:#f0eeff">'+e+'</div><div class="cat-info"><div class="cat-name">'+name+'</div><div class="cat-prog"><div class="cat-fill" style="width:'+(spent>0?'60':'0')+'%;background:#6c63ff"></div></div></div><div class="cat-right"><div class="cat-real">'+fBs(spent)+'</div></div>';
+      list.appendChild(row);
+    });
+    expPanel.appendChild(list);
+  }
+  // Income
+  var incPanel=document.getElementById('inc-panel');incPanel.innerHTML='';
+  var totalInc=0;
+  var incKeys=Object.keys(INCOME);
+  if(incKeys.length===0){incPanel.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--muted);font-weight:700;font-size:14px;">No income added yet.<br>Tap + to log income.</div>';}
+  else{var ilist=document.createElement('div');ilist.className='cat-list';incKeys.forEach(function(k){var amt=INCOME[k]||0;totalInc+=amt;var row=document.createElement('div');row.className='cat-row';row.innerHTML='<div class="cat-emoji" style="background:#dcfce7">💵</div><div class="cat-info"><div class="cat-name">'+k+'</div></div><div class="cat-right"><div class="cat-real">'+fBs(amt)+'</div></div>';ilist.appendChild(row);});incPanel.appendChild(ilist);}
+  // Summary
+  var sav=totalInc-totalExp;
+  document.getElementById('s-inc').textContent=fBs(totalInc);
+  document.getElementById('s-exp').textContent=fBs(totalExp);
+  var se=document.getElementById('s-sav');se.textContent=fBs(sav);se.className='sval '+(sav>0?'c-green':sav<0?'c-red':'c-muted');
+  // NW
+  var nwPanel=document.getElementById('nw-panel');nwPanel.innerHTML='';
+  if(!U.nwTrack){nwPanel.innerHTML='<div class="nw-setup"><div class="nw-setup-icon">💎</div><div class="nw-setup-title">Net Worth Tracking</div><div class="nw-setup-sub">Reset onboarding via ⚙️ to set up your assets and debts</div></div>';
+  } else {
+    var tc=9.2;
+    var nw=(U.nwAssets*tc)-U.nwDebts;
+    nwPanel.innerHTML='<div class="nw-hero"><div class="nw-lbl">NET WORTH</div><div class="nw-val">'+fBs(nw)+'</div><div class="nw-sub">$'+Math.round(U.nwAssets).toLocaleString()+' USD assets — Bs'+Math.round(U.nwDebts).toLocaleString()+' debts</div></div><div class="nw-grid"><div class="nw-card"><div class="nw-card-icon">📈</div><div class="nw-card-lbl">Assets (USD)</div><div class="nw-card-val">$'+Math.round(U.nwAssets).toLocaleString()+'</div></div><div class="nw-card"><div class="nw-card-icon">💸</div><div class="nw-card-lbl">Debts</div><div class="nw-card-val" style="color:var(--red)">Bs'+Math.round(U.nwDebts).toLocaleString()+'</div></div></div>';
+  }
+}
+
+function getCatEmoji(name){
+  var all=[];var tx=TX[U.lang];
+  tx.cat_sections.forEach(function(s){s.items.forEach(function(i){all.push(i);});});
+  for(var i=0;i<all.length;i++)if(all[i].n===name)return all[i].e;
+  return '🛍️';
+}
+
+function swTab(i){for(var j=0;j<3;j++){document.getElementById('tab'+j).classList.toggle('on',i===j);document.getElementById('panel'+j).classList.toggle('on',i===j);}}
+
+var addMode='exp';
+function openAdd(){
+  addMode='exp';
+  var tx=TX[U.lang];
+  document.getElementById('sh-title').textContent=tx.add_exp;
+  document.getElementById('sh-amt').value='';
+  document.getElementById('sh-note').value='';
+  selCatAdd=null;
+  // Build cat chips
+  var cats=document.getElementById('sh-cats');cats.innerHTML='';
+  U.cats.forEach(function(name){
+    var e=getCatEmoji(name);
+    var chip=document.createElement('div');chip.className='sh-cat';
+    chip.innerHTML='<span>'+e+'</span>'+name;
+    chip.onclick=(function(n,el){return function(){selCatAdd=n;document.querySelectorAll('.sh-cat').forEach(function(c){c.classList.remove('sel');});el.classList.add('sel');};})(name,chip);
+    cats.appendChild(chip);
+  });
+  // Add income option
+  var incChip=document.createElement('div');incChip.className='sh-cat';incChip.innerHTML='<span>💵</span>'+(U.lang==='es'?'Ingreso':'Income');
+  incChip.onclick=function(){addMode='inc';selCatAdd='income';document.querySelectorAll('.sh-cat').forEach(function(c){c.classList.remove('sel');});incChip.classList.add('sel');document.getElementById('sh-title').textContent=tx.add_inc;};
+  cats.appendChild(incChip);
+  document.getElementById('add-bg').classList.add('on');
+  setTimeout(function(){document.getElementById('sh-amt').focus();},300);
+}
+function closeAdd(){document.getElementById('add-bg').classList.remove('on');}
+
+function addExpense(){
+  var tx=TX[U.lang];
+  var amt=parseFloat(document.getElementById('sh-amt').value);
+  if(!selCatAdd||!amt){showToast(tx.err,'err');return;}
+  var note=document.getElementById('sh-note').value.trim();
+  if(addMode==='inc'){
+    var label=note||'Income';
+    INCOME[label]=(INCOME[label]||0)+amt;
+  } else {
+    EXPENSES[selCatAdd]=(EXPENSES[selCatAdd]||0)+amt;
+  }
+  closeAdd();
+  showToast(tx.saved,'ok');
+  renderApp();
+}
+
+var toastTimer;
+function showToast(msg,type){var el=document.getElementById('toast');el.textContent=msg;el.className='toast on'+(type?' '+type:'');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.className='toast';},3000);}
+function save(){localStorage.setItem('finny',JSON.stringify({U:U,EXPENSES:EXPENSES,INCOME:INCOME}));}
+function resetApp(){localStorage.removeItem('finny');location.reload();}
+
+(function(){
+  try{
+    var raw=localStorage.getItem('finny');
+    if(raw){var p=JSON.parse(raw);if(p&&p.U&&p.U.lang&&p.U.name&&p.U.name.length>1){U=p.U;EXPENSES=p.EXPENSES||{};INCOME=p.INCOME||{};applyTheme(U.theme||'light');startApp();return;}}
+  }catch(e){}
+  show('scr-lang');
+})();
+</script>
+</body>
+</html>
